@@ -1,0 +1,12 @@
+{
+  "name": "tarmim",
+  "version": "0.1.0",
+  "description": "Repair Arabic text broken by copy and paste from PDFs. One offline HTML file.",
+  "license": "MIT",
+  "author": "Omar Eldamsheety",
+  "keywords": ["arabic", "rtl", "pdf", "text-repair", "bidi", "unicode"],
+  "scripts": {
+    "build": "python3 build/gen_assets.py && python3 build/build.py",
+    "test": "node tests/run-tests.mjs && node tests/bench.mjs"
+  }
+}

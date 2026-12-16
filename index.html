@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مصحّح النص العربي المكسور</title>
+<meta name="description" content="أداة أوفلاين بتصلح النص العربي اللي بيطلع مكسور من ملفات PDF وملفات الوورد.">
+<style>
+  :root{
+    --bg:#f4f2ec; --bg2:#eef4f1; --card:#ffffff; --ink:#16181d; --muted:#6b7280;
+    --line:#e3dfd6; --accent:#0f766e; --accent-d:#0b5d57; --accent-soft:#e4f2ef;
+    --warn:#9a5b06; --warn-bg:#fdf5e4; --warn-line:#f0dcb4;
+    --ui: "Segoe UI", "Helvetica Neue", Arial, Tahoma, sans-serif;
+    --ar: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", "Times New Roman", serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--ui); color:var(--ink); min-height:100vh;
+    background:
+      radial-gradient(1100px 500px at 85% -10%, #e7f3ef 0%, rgba(231,243,239,0) 60%),
+      radial-gradient(900px 420px at 5% 0%, #f7efe4 0%, rgba(247,239,228,0) 55%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
+
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .mark{
+    width:52px;height:52px;border-radius:15px;flex:0 0 auto;
+    background:linear-gradient(145deg,#12877c,#0b5d57);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--ar);font-size:30px;line-height:1;
+    box-shadow:0 6px 16px rgba(15,118,110,.28);
+  }
+  h1{font-size:1.32rem;margin:0 0 3px;letter-spacing:0}
+  .sub{margin:0;color:var(--muted);font-size:.92rem}
+  .badge{
+    font-size:.76rem;color:var(--accent-d);background:var(--accent-soft);
+    border:1px solid #cfe6e1;border-radius:999px;padding:6px 12px;white-space:nowrap
+  }
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  @media (max-width:880px){ .grid{grid-template-columns:1fr} }
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:16px;box-shadow:0 1px 2px rgba(20,20,20,.04),0 10px 26px rgba(20,20,20,.05);
+  }
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;min-height:32px}
+  .card-head h2{font-size:.98rem;margin:0;font-weight:600}
+  .hint{color:var(--muted);font-size:.8rem}
+
+  textarea{
+    width:100%;min-height:250px;resize:vertical;display:block;
+    font-family:var(--ar);font-size:1.12rem;line-height:2.05;color:var(--ink);
+    background:#fcfcfa;border:1px solid var(--line);border-radius:11px;padding:14px 15px;
+    outline:none;transition:border-color .15s, box-shadow .15s;
+  }
+  textarea::placeholder{color:#a8a49c;font-family:var(--ui);font-size:.92rem;line-height:1.7}
+  textarea:focus{border-color:#9ecfc7;box-shadow:0 0 0 3px rgba(15,118,110,.10)}
+  #output{background:#fbfdfc}
+
+  .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .btn{
+    font-family:var(--ui);font-size:.92rem;font-weight:600;border-radius:10px;
+    padding:10px 18px;border:1px solid transparent;cursor:pointer;
+    transition:transform .08s, background .15s, border-color .15s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(15,118,110,.25)}
+  .btn.primary:hover{background:var(--accent-d)}
+  .btn.ghost{background:#fff;border-color:var(--line);color:#3f4348}
+  .btn.ghost:hover{background:#f7f6f2;border-color:#d8d3c8}
+  .btn.small{padding:6px 13px;font-size:.83rem;background:#fff;border-color:var(--line);color:#3f4348;font-weight:600}
+  .btn.small:hover{background:var(--accent-soft);border-color:#cfe6e1;color:var(--accent-d)}
+  .btn.small.done{background:var(--accent-soft);border-color:#bfe0da;color:var(--accent-d)}
+  .kbd{font-size:.74rem;color:#9b978e;margin-inline-start:auto}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .chip{
+    font-size:.79rem;background:var(--accent-soft);color:var(--accent-d);
+    border:1px solid #cfe6e1;border-radius:999px;padding:5px 11px;white-space:nowrap
+  }
+  .chip b{font-weight:700}
+  .chip.none{background:#f5f4f0;color:#7a766d;border-color:#e6e2d9}
+  .status{font-size:.84rem;color:var(--muted);margin-top:10px;min-height:1.2em}
+  .status.ok{color:var(--accent-d)}
+
+  .warn{margin-top:18px;background:var(--warn-bg);border-color:var(--warn-line)}
+  .warn h2{color:var(--warn);font-size:.95rem}
+  .warn ul{margin:6px 0 0;padding-inline-start:20px;color:#6b4a12;font-size:.9rem;line-height:1.85}
+  .hidden{display:none}
+
+  .limits{margin-top:18px}
+  .limits h2{font-size:.95rem;margin:0 0 4px}
+  .limits p.hint{margin:0 0 8px}
+  .limits ul{margin:0;padding-inline-start:20px;font-size:.9rem;line-height:1.9;color:#3f4348}
+  .limits li b{font-weight:600}
+  footer{margin-top:26px;color:#9b978e;font-size:.8rem;text-align:center;line-height:1.8}
+  footer code{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;background:#eceae3;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark">ع</div>
+      <div>
+        <h1>مصحّح النص العربي المكسور</h1>
+        <p class="sub">الصق نص خارج بايظ من PDF أو Word، واضغط «صحّح النص».</p>
+      </div>
+    </div>
+    <span class="badge">نسخة 0.1 · ملف واحد · شغال أوفلاين</span>
+  </header>
+
+  <main>
+    <section class="grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>النص المكسور</h2>
+          <span class="hint" id="inCount">0 حرف</span>
+        </div>
+        <textarea id="input" dir="auto" spellcheck="false"
+          placeholder="الصق هنا النص اللي طالع مقلوب أو بحروف متصلة غريبة…"></textarea>
+        <div class="row">
+          <button class="btn primary" id="fixBtn">صحّح النص</button>
+          <button class="btn ghost" id="sampleBtn">جرّب مثال</button>
+          <button class="btn ghost" id="clearBtn">امسح</button>
+          <span class="kbd">Ctrl + Enter</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>النص بعد التصحيح</h2>
+          <button class="btn small" id="copyBtn">انسخ</button>
+        </div>
+        <textarea id="output" dir="auto" readonly placeholder="النتيجة هتظهر هنا…"></textarea>
+        <div class="chips" id="fixes"></div>
+        <div class="status" id="status"></div>
+      </div>
+    </section>
+
+    <section class="card warn hidden" id="warnBox">
+      <h2>حاجات راجعها بنفسك</h2>
+      <ul id="warnList"></ul>
+    </section>
+
+    <section class="card limits">
+      <h2>اللي الأداة مش بتصلحه</h2>
+      <p class="hint">الأداة بتصلح شكل الحروف وترتيبها، مش بتخمّن الكلام اللي ضاع.</p>
+      <ul>
+        <li><b>حروف ناقصة أو متبدلة من الأصل</b> (غلط OCR): مش بيخترع حروف مكانها.</li>
+        <li><b>حروف عربية مفصولة بمسافات</b>: مش بيلحمها، لأن المسافة ممكن تكون أصلية، وبيحذّرك بدل ما يخمّن.</li>
+        <li><b>الأرقام</b>: مش بيلمسها خالص، فلو الأرقام نفسها كانت معكوسة هتفضل معكوسة.</li>
+        <li><b>إنجليزي جوه سطر عربي معكوس</b>: الكلام العربي بيرجع، الإنجليزي لأ.</li>
+        <li><b>كلمات اتلخبط ترتيبها مش بالعكس</b> (زي نص متعدد الأعمدة): مش بيحاول يرتبها.</li>
+        <li><b>التشكيل</b>: بيشيل المكرر والغلط، بس مش بيضيف تشكيل ناقص.</li>
+        <li>لو النص سليم من الأول، بيطلعه زي ما هو من غير أي تغيير.</li>
+      </ul>
+    </section>
+
+    <footer>
+      ملف HTML واحد، من غير أي مكتبة أو اتصال بالنت. النص بيتم معالجته في المتصفح بس، ومش بيتبعت لأي مكان.<br>
+      <code>index.html</code> — نسخة أولى، مفتوحة المصدر بترخيص MIT.
+    </footer>
+  </main>
+</div>
+
+<script id="fixer-core">
+/* Arabic Broken Text Fixer — core repair logic (no DOM). */
+var ArabicFixer = (function () {
+  'use strict';
+
+  var ASSETS = {"bigram":[["ال",-2.584],["لم",-4.07],["لا",-4.319],["لي",-4.471],["وا",-4.471],["ما",-4.528],["ان",-4.528],["ات",-4.651],["عل",-4.793],["ها",-4.831],["ار",-4.913],["بي",-4.957],["من",-4.957],["مل",-4.957],["ير",-4.957],["ام",-5.003],["كل",-5.003],["كت",-5.154],["را",-5.154],["لح",-5.209],["له",-5.209],["لك",-5.209],["مع",-5.209],["لع",-5.269],["في",-5.269],["اع",-5.269],["لن",-5.332],["حر",-5.332],["لت",-5.332],["عر",-5.399],["تب",-5.399],["عن",-5.471],["رو",-5.471],["وف",-5.471],["ية",-5.471],["لب",-5.471],["تي",-5.471],["لس",-5.471],["رب",-5.548],["اح",-5.548],["صل",-5.548],["اد",-5.548],["تا",-5.548],["قد",-5.548],["سا",-5.548],["رة",-5.548],["ين",-5.632],["يا",-5.632],["مة",-5.632],["لة",-5.632],["او",-5.632],["ني",-5.632],["عم",-5.632],["اب",-5.632],["عد",-5.632],["يق",-5.632],["نا",-5.632],["لل",-5.632],["لغ",-5.632],["ري",-5.632],["نص",-5.724],["وم",-5.724],["شك",-5.724],["اخ",-5.724],["ول",-5.724],["وي",-5.724],["يع",-5.724],["عا",-5.724],["صح",-5.724],["طا",-5.724],["اس",-5.724],["لج",-5.724],["غي",-5.724],["لف",-5.825],["دي",-5.825],["يح",-5.825],["با",-5.825],["لط",-5.825],["قا",-5.825],["ون",-5.825],["طر",-5.825],["حا",-5.825],["يد",-5.825],["يم",-5.825],["مس",-5.825],["غة",-5.825],["يه",-5.825],["قر",-5.825],["لو",-5.825],["اف",-5.938],["مش",-5.938],["حي",-5.938],["اص",-5.938],["تر",-5.938],["جم",-5.938],["دة",-5.938],["قو",-5.938],["خط",-5.938],["لق",-5.938],["جد",-5.938],["اج",-5.938],["دا",-5.938],["صو",-6.064],["مر",-6.064],["كا",-6.064],["نه",-6.064],["رف",-6.064],["يل",-6.064],["اء",-6.064],["فق",-6.064],["يج",-6.064],["در",-6.064],["اق",-6.064],["حت",-6.064],["هم",-6.064],["نت",-6.064],["ند",-6.21],["دم",-6.21],["فا",-6.21],["خر",-6.21],["ور",-6.21],["سو",-6.21],["فت",-6.21],["رق",-6.21],["بح",-6.21],["شر",-6.21],["مص",-6.21],["حح",-6.21],["كن",-6.21],["يس",-6.21],["قة",-6.21],["هذ",-6.21],["ست",-6.21],["يك",-6.21],["وق",-6.21],["شا",-6.21],["حة",-6.21],["لخ",-6.21],["ذا",-6.21],["اي",-6.21],["رج",-6.379],["كث",-6.379],["رت",-6.379],["رس",-6.379],["اش",-6.379],["تص",-6.379],["وت",-6.379],["تخ",-6.379],["خت",-6.379],["بة",-6.379],["لص",-6.379],["صف",-6.379],["فح",-6.379],["تش",-6.379],["كي",-6.379],["مك",-6.379],["بر",-6.379],["قل",-6.379],["رك",-6.379],["جع",-6.379],["كو",-6.379],["مه",-6.379],["اذ",-6.379],["لش",-6.379],["وص",-6.379],["وه",-6.584],["ته",-6.584],["هر",-6.584],["ره",-6.584],["حث",-6.584],["يب",-6.584],["تط",-6.584],["طو",-6.584],["بع",-6.584],["مث",-6.584],["فه",-6.584],["ذه",-6.584],["مج",-6.584],["صا",-6.584],["به",-6.584],["بل",-6.584],["دق",-6.584],["نة",-6.584],["دو",-6.584],["يت",-6.584],["سل",-6.584],["فع",-6.584],["اه",-6.584],["هل",-6.584],["تو",-6.584],["حد",-6.584],["يف",-6.584],["سن",-6.584],["اة",-6.584],["هي",-6.584],["سي",-6.584],["جا",-6.584],["تع",-6.584],["مي",-6.584],["نو",-6.584],["سط",-6.584],["لر",-6.584],["نس",-6.842],["يخ",-6.842],["شو",-6.842],["ثي",-6.842],["حف",-6.842],["فظ",-6.842],["مت",-6.842],["عك",-6.842],["نش",-6.842],["يض",-6.842],["ده",-6.842],["تم",-6.842],["رر",-6.842],["رد",-6.842],["عي",-6.842],["زا",-6.842],["جب",-6.842],["رن",-6.842],["طي",-6.842],["نح",-6.842],["حو",-6.842],["ضع",-6.842],["عو",-6.842],["قي",-6.842],["ضب",-6.842],["بط",-6.842],["سع",-6.842],["تق",-6.842],["تف",-6.842],["وح",-6.842],["دف",-6.842],["وس",-6.842],["تح",-6.842],["كب",-6.842],["يو",-6.842],["بغ",-6.842],["فض",-6.842],["عة",-6.842],["شي",-6.842],["نظ",-6.842],["فة",-6.842],["ضا",-6.842],["جة",-6.842],["ائ",-6.842],["وع",-6.842],["صب",-6.842],["نف",-6.842],["سب",-6.842],["لد",-6.842],["سة",-6.842],["سخ",-7.19],["تظ",-7.19],["ظه",-7.19],["تل",-7.19],["تن",-7.19],["نع",-7.19],["ذل",-7.19],["حل",-7.19],["حذ",-7.19],["ذف",-7.19],["عض",-7.19],["ثل",-7.19],["فص",-7.19],["بد",-7.19],["دل",-7.19],["صر",-7.19],["وو",-7.19],["وض",-7.19],["لض",-7.19],["قب",-7.19],["خص",-7.19],["مف",-7.19],["صد",-7.19],["ضي",-7.19],["حس",-7.19],["مم",-7.19],["بن",-7.19],["جي",-7.19],["خد",-7.19],["ثم",-7.19],["تغ",-7.19],["حم",-7.19],["وج",-7.19],["جه",-7.19],["خل",-7.19],["عت",-7.19],["اك",-7.19],["ثر",-7.19],["رئ",-7.19],["قم",-7.19],["كم",-7.19],["صغ",-7.19],["قت",-7.19],["جز",-7.19],["ثا",-7.19],["كر",-7.19],["خي",-7.19],["مد",-7.19],["اض",-7.19],["غد",-7.19],["ئر",-7.19],["ود",-7.19],["غر",-7.19],["قط",-7.19],["سم",-7.19],["طب",-7.19],["كة",-7.19],["مط",-7.19],["طة",-7.19],["مق",-7.19],["سؤ",-7.19],["وب",-7.19],["كس",-7.729],["ضط",-7.729],["سح",-7.729],["فب",-7.729],["بث",-7.729],["ثق",-7.729],["دت",-7.729],["بم",-7.729],["خم",-7.729],["حب",-7.729],["اغ",-7.729],["تت",-7.729],["تس",-7.729],["تج",-7.729],["صط",-7.729],["طل",-7.729],["شخ",-7.729],["صي",-7.729],["يش",-7.729],["سر",-7.729],["رع",-7.729],["يص",-7.729],["طئ",-7.729],["رح",-7.729],["صه",-7.729],["صع",-7.729],["عب",-7.729],["بت",-7.729],["يغ",-7.729],["طت",-7.729],["بس",-7.729],["عف",-7.729],["رش",-7.729],["ظي",-7.729],["لذ",-7.729],["ذي",-7.729],["هو",-7.729],["نذ",-7.729],["ضد",-7.729],["ضل",-7.729],["نب",-7.729],["حن",-7.729],["يث",-7.729],["يء",-7.729],["صق",-7.729],["ئج",-7.729],["دد",-7.729],["زء",-7.729],["غا",-7.729],["نك",-7.729],["سه",-7.729],["بخ",-7.729],["سك",-7.729],["دب",-7.729],["شق",-7.729],["رط",-7.729],["اط",-7.729],["دن",-7.729],["فل",-7.729],["مغ",-7.729],["هب",-7.729],["خذ",-7.729],["عط",-7.729],["قف",-7.729],["نج",-7.729],["جح",-7.729],["فش",-7.729],["شل",-7.729],["قش",-7.729],["رض",-7.729],["نق",-7.729],["قس",-7.729],["ظم",-7.729],["طط",-7.729],["فذ",-7.729],["ظن",-7.729],["بو",-7.729],["شه",-7.729],["هن",-7.729],["دس",-7.729],["مح",-7.729],["حط",-7.729],["فن",-7.729],["طع",-7.729],["خب",-7.729],["فك",-7.729],["ؤا",-7.729],["جو",-7.729],["بب",-7.729],["هد",-7.729],["قض",-7.729],["حق",-7.729],["ؤو",-7.729],["ظا",-7.729],["شب",-7.729],["بك",-7.729],["از",-7.729],["شة",-7.729],["حظ",-7.729],["ظة",-7.729],["هة",-7.729]],"words":["آخر","أجاب","أخذ","أخرى","أخطاء","أداة","أدوات","أراد","أرسل","أرقام","أسطر","أشكال","أشياء","أصبح","أصل","أصلية","أضاف","أعطى","أفضل","أقل","أكثر","أما","أمثلة","أن","أنا","أنت","أنواع","أهلا","أو","أول","أيام","أيضا","أين","إذ","إذا","إصلاح","إلا","إلى","إليه","إن","احتاج","اختار","اختبار","استمر","اعتقد","الأداة","الأردن","الأسبوع","الأستاذ","الأمس","الإسكندرية","الإمارات","الاختبار","الاداة","الباب","البحث","البحرين","البرنامج","البيانات","البيت","التصحيح","التقرير","التي","الجامعة","الجزائر","الجملة","الجهاز","الجواب","الحاسوب","الحالة","الحروف","الحق","الحل","الحمد","الخبر","الخرطوم","الخطأ","الخطاب","الخطة","الدراسة","الدفتر","الدقيقة","الذي","الرأي","الرباط","الرسالة","الرياض","السؤال","الساعة","السبب","السطر","السعر","السعودية","السنة","السودان","السوق","السيارة","السياق","الشاشة","الشبكة","الشركة","الشهر","الصباح","الصفحة","الطائرة","الطالب","الطبيب","الطريق","الطريقة","العالمين","العام","العامل","العراق","العربية","العمل","العنوان","الغد","الغرفة","الفقرة","الفكرة","الفندق","القارئ","القاعدة","القاهرة","القضية","القطار","القلم","الكاتب","الكلام","الكلمات","الكلمة","الكويت","اللغة","اللوحة","الليل","المال","المثال","المحطة","المدرسة","المسؤولية","المساء","المشكلة","المصدر","المطار","المطعم","المعلم","المعنى","المعني","المغرب","المقال","المكتب","المكتبة","الملاحظة","الملف","المهندس","الناس","النتيجة","النص","النصوص","النظام","النهار","الهاتف","الهدف","الواجب","الورق","الوقت","الي","اليمن","اليوم","انتهى","بحث","بخير","بدأ","برامج","برنامج","بعد","بعض","بغداد","بل","به","بها","بيروت","بين","ترتيب","ترجمة","تشكيل","تصحيح","تطويل","تعاون","تعاونكم","تعلم","توقف","تونس","ثم","جاء","جدة","جديد","جديدة","جزء","جمع","جميع","جيد","حالات","حالة","حاول","حتى","حذف","حرف","حروف","حروفها","حسب","حفظ","حول","حيث","حين","خطأ","خطط","خلال","خير","دبي","درس","دقيقة","دمشق","دون","ذلك","ذهب","رأى","راجع","رب","رتب","رجع","رفض","رقم","سأل","ساعد","سطر","سليم","سليمة","سمع","سنة","سنوات","سهلا","سوريا","سوف","سياق","شارك","شكرا","شكل","شيء","صار","صباح","صحح","صحيح","صحيحة","صغير","صغيرة","صفحات","صفحة","صور","صورة","صورتها","ضاع","ضد","طبع","طرق","طريقة","ظن","عاد","عدد","عدل","عربي","عربية","عرض","عرف","علامات","علامة","علم","على","علي","عليه","عليها","عمان","عمل","عن","عند","عندما","غير","فشل","فقد","فقرات","فقرة","فلسطين","فهم","في","فيه","فيها","قاعدة","قال","قبل","قد","قدر","قدم","قرأ","قرر","قسم","قطر","قواعد","كان","كانت","كبير","كبيرة","كتاب","كتابة","كتب","كل","كلمات","كلمة","كله","كما","كيف","لا","لان","لبنان","لصق","لغات","لغة","لكن","لله","لم","لماذا","لن","له","لها","لهم","ليبيا","ليس","ليست","ما","متصلة","متى","مثال","مرات","مرة","مساء","مسافات","مسافة","مستخدم","مشاريع","مشروع","مشوه","مشوهة","مصحح","مصر","مع","معاني","معكوس","معكوسة","معنى","مفتوح","مقلوب","ملف","ملفات","ممكن","من","منذ","منفصلة","منه","منها","مهم","مهمة","ناقش","نتائج","نتيجة","نجح","نحن","نحو","نسخ","نشر","نص","نصوص","نظم","نعم","نفذ","نفع","نقل","نوع","هذا","هذه","هل","هم","هو","هي","وأن","وإن","واحد","وافق","وان","وجد","وصل","وفي","وقت","ولا","وما","ومن","ووضعوا","يجب","يحتاج","يعمل","يقول","يكتب","يكون","يمكن","ينبغي","يوم"]};
+
+  var BIGRAM = Object.create(null), WORDS = Object.create(null);
+  (function () {
+    for (var i = 0; i < ASSETS.bigram.length; i++) BIGRAM[ASSETS.bigram[i][0]] = ASSETS.bigram[i][1];
+    for (var j = 0; j < ASSETS.words.length; j++) WORDS[ASSETS.words[j]] = 1;
+  })();
+
+  var LETTER = '\\u0621-\\u063A\\u0641-\\u064A\\u066E\\u066F\\u0671-\\u06D3\\u06D5\\u06EE\\u06EF\\u06FA-\\u06FC'
+             + '\\uFB50-\\uFDFF\\uFE70-\\uFEFF';   // presentation forms count as letters until they are decomposed
+  var MARKS  = '\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED';
+  var PUNCT  = '\\u060C\\u061B\\u061F\\u066B\\u066C\\u066D';
+  var TATWEEL = '\\u0640';
+
+  var RE_LETTER   = new RegExp('[' + LETTER + ']');
+  var RE_MARK     = new RegExp('[' + MARKS + ']');
+  var RE_MARK_G   = new RegExp('[' + MARKS + ']', 'g');
+  var RE_LETTER_G = new RegExp('[' + LETTER + ']', 'g');
+  var RE_BIDI     = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069\u200B\uFEFF]/g;
+  var RE_JOINER   = /[\u200C\u200D]/g;
+  var RE_TATWEEL  = /\u0640/g;
+  var RE_PRES     = /[\uFB50-\uFDFF\uFE70-\uFEFF]/g;
+  var SHADDA = '\u0651';
+  var VOWEL_RE = /[\u064B-\u0650\u0652\u0670]/;
+  var LIG_ALEF = { '\u0622': 1, '\u0623': 1, '\u0625': 1, '\u0627': 1 };
+
+  function runRe() { return new RegExp('[' + LETTER + MARKS + PUNCT + TATWEEL + ']+', 'g'); }
+  function hasArabic(s) { return RE_LETTER.test(s); }
+
+  function isMarkChar(ch) { return RE_MARK.test(ch); }
+
+  /* A letter plus the marks that belong to it. Reversal works on these units so
+     diacritics stay on their letter. Lam+alef is deliberately NOT grouped: a
+     single ligature glyph arrives as one presentation-form codepoint and NFKC
+     splits it back in the right order, while grouping the two letters here would
+     wreck the very common "\u0627\u0644" article at the end of a reversed word. */
+  function clusters(s) {
+    var out = [], i = 0, n = s.length;
+    while (i < n) {
+      var j = i + 1;
+      while (j < n && isMarkChar(s.charAt(j))) j++;
+      out.push(s.slice(i, j));
+      i = j;
+    }
+    return out;
+  }
+
+  function reverseClusters(s) { return clusters(s).reverse().join(''); }
+
+  /* flip the letters of one word, but leave the punctuation sitting on its edges
+     where it is (a reversed word keeps its full stop). */
+  function reverseWordToken(tok) {
+    var i = 0, j = tok.length;
+    while (i < j && !RE_LETTER.test(tok.charAt(i))) i++;
+    while (j > i && !RE_LETTER.test(tok.charAt(j - 1))) j--;
+    return tok.slice(0, i) + reverseClusters(tok.slice(i, j)) + tok.slice(j);
+  }
+
+  function reverseWordsInRun(run) {
+    var parts = run.split(/(\s+)/);
+    for (var i = 0; i < parts.length; i++) if (i % 2 === 0) parts[i] = reverseWordToken(parts[i]);
+    return parts.join('');
+  }
+
+  /* Consecutive Arabic words, with the spaces between them, form one block.
+     A block is the unit that gets flipped: a PDF extractor reverses a whole
+     text run, so word order has to come back with it. Latin words, numbers and
+     punctuation break the block and are left exactly as they were. */
+  function mapBlocks(line, fn) {
+    var parts = line.split(/(\s+)/), res = '', block = '', space = '';
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (!p) continue;
+      if (/^\s+$/.test(p)) { space = p; continue; }
+      if (hasArabic(p)) {
+        if (block) block += space; else res += space;
+        block += p;
+      } else {
+        if (block) { res += fn(block); block = ''; }
+        res += space + p;
+      }
+      space = '';
+    }
+    if (block) res += fn(block);
+    return res + space;
+  }
+
+  function decomp(s) { return s.replace(RE_PRES, function (ch) { return ch.normalize('NFKC'); }); }
+
+  function normWord(w) {
+    return w.replace(RE_MARK_G, '')
+      .replace(/[\u0622\u0623\u0625]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A');
+  }
+
+  /* How much this text reads like Arabic (higher = better). Arabic letter pairs
+     that never show up in real words are the strongest signal: reversed text is
+     full of them. */
+  function score(text) {
+    var words = decomp(text).split(new RegExp('[^' + LETTER + MARKS + ']+'));
+    var total = 0, pairs = 0, unknown = 0, hits = 0;
+    for (var i = 0; i < words.length; i++) {
+      var w = normWord(words[i]);
+      if (w.length < 2) continue;
+      if (WORDS[w]) { total += 2.4; hits++; }
+      if (w.length >= 4 && w.slice(0, 2) === '\u0627\u0644') total += 1.8;
+      if (w.length >= 4 && w.slice(-2) === '\u0644\u0627') total -= 0.9;
+      for (var k = 0; k < w.length - 1; k++) {
+        var v = BIGRAM[w.substr(k, 2)];
+        if (v === undefined) { total -= 3.0; unknown++; } else { total += 1.0; }
+        pairs++;
+      }
+    }
+    return { total: total, pairs: pairs, unknown: unknown, hits: hits };
+  }
+
+  /* One line: is it stored in visual order? Try identity, whole-run reversal,
+     and word-by-word reversal, and keep the reading that looks like Arabic. */
+  function repairLine(line) {
+    var res = { line: line, changed: false, suspect: false, delta: -999 };
+    if (!hasArabic(line)) return res;
+
+    var cands = [
+      { text: line, name: 'id' },
+      { text: mapBlocks(line, reverseClusters), name: 'run' },
+      { text: mapBlocks(line, reverseWordsInRun), name: 'word' }
+    ];
+    /* Both readings hold the same words, so they usually tie. Where the full
+       stop sits breaks the tie: flipping a whole line carries the final
+       punctuation to the front, while reversing word by word leaves it at the
+       end. No punctuation means assume the whole line was flipped, which is
+       what PDF extractors do. */
+    var endsWithStop = /[.!?\u061F]\s*$/.test(line);
+    var base = score(cands[0].text), best = cands[0], bestScore = base, bestEff = base.total;
+    for (var i = 1; i < cands.length; i++) {
+      if (cands[i].text === line) continue;
+      var sc = score(cands[i].text);
+      var bonus = (cands[i].name === 'word') === endsWithStop ? 0.01 : 0;
+      if (sc.total + bonus > bestEff) { best = cands[i]; bestScore = sc; bestEff = sc.total + bonus; }
+    }
+    var delta = bestScore.total - base.total;
+    /* if the flipped reading finds more real words than the original does, that
+       is direct evidence; otherwise demand a much clearer win before touching it */
+    var margin = bestScore.hits > base.hits ? 4 : 8;
+    if (best.name === 'id' || best.text === line) return res;
+    res.delta = delta;
+    if (delta < margin) {
+      res.suspect = delta > -4;
+      return res;
+    }
+    res.line = best.text;
+    res.changed = true;
+    return res;
+  }
+
+  function cleanMarks(word) {
+    var cl = clusters(word), out = '', dropped = 0;
+    for (var i = 0; i < cl.length; i++) {
+      var c = cl[i], base = c.charAt(0), marks = c.slice(1);
+      if (isMarkChar(base)) { dropped += 1; continue; }
+      var shadda = false, vowel = false, keep = '';
+      for (var k = 0; k < marks.length; k++) {
+        var m = marks.charAt(k);
+        if (m === SHADDA) {
+          if (shadda) { dropped++; continue; }
+          shadda = true; keep += m;
+        } else if (VOWEL_RE.test(m)) {
+          if (vowel) { dropped++; continue; }
+          vowel = true; keep += m;
+        } else keep += m;
+      }
+      out += base + keep;
+    }
+    return { text: out, dropped: dropped };
+  }
+
+  function fixText(input) {
+    var fixes = [], warnings = [], stats = {};
+    var text = String(input == null ? '' : input).replace(/\r\n?/g, '\n');
+    if (!text.trim()) return { text: text, fixes: fixes, warnings: warnings, stats: stats };
+
+    var m;
+
+    m = text.match(RE_BIDI);
+    if (m) { text = text.replace(RE_BIDI, ''); fixes.push({ key: 'bidi', label: 'علامات اتجاه مخفية اتشالت', count: m.length }); }
+
+    m = text.match(RE_JOINER);
+    if (m) { text = text.replace(RE_JOINER, ''); fixes.push({ key: 'joiner', label: 'وصلات صفرية (ZWNJ / ZWJ) اتشالت', count: m.length }); }
+
+    /* Presentation forms are counted now but decomposed after the reversal step:
+       a lam-alef ligature arrives as ONE glyph, and splitting it into two letters
+       before flipping a line would tear it apart. */
+    var presCount = (text.match(RE_PRES) || []).length;
+
+    m = text.match(RE_TATWEEL);
+    if (m) { text = text.replace(RE_TATWEEL, ''); fixes.push({ key: 'tatweel', label: 'تطويل زايد (ـ) اتشال', count: m.length }); }
+
+    var droppedMarks = 0;
+    text = text.replace(runRe(), function (run) {
+      var r = cleanMarks(run);
+      droppedMarks += r.dropped;
+      return r.text;
+    });
+    if (droppedMarks) fixes.push({ key: 'marks', label: 'تشكيل مكرر أو في غير موضعه اتظبط', count: droppedMarks });
+
+    var lines = text.split('\n'), reversedCount = 0, suspectCount = 0, latinInReversed = 0;
+    for (var i = 0; i < lines.length; i++) {
+      var r = repairLine(lines[i]);
+      if (r.changed) {
+        reversedCount++;
+        if (/[A-Za-z]/.test(lines[i])) latinInReversed++;
+      } else if (r.suspect) suspectCount++;
+      lines[i] = r.line.replace(/\s+$/, '');
+    }
+    text = lines.join('\n').replace(/\s+$/, '');
+    if (reversedCount) fixes.push({ key: 'reversed', label: 'سطور كانت معكوسة رجعت لترتيبها', count: reversedCount });
+
+    if (presCount) {
+      text = decomp(text);
+      fixes.push({ key: 'presentation', label: 'حروف بأشكال العرض اتحولت لحروف أصلية', count: presCount });
+    }
+
+    text = text.normalize('NFC');
+
+    var ORDER = ['presentation', 'reversed', 'bidi', 'joiner', 'tatweel', 'marks'];
+    fixes.sort(function (a, b) { return ORDER.indexOf(a.key) - ORDER.indexOf(b.key); });
+
+    if (suspectCount) {
+      warnings.push('فيه ' + suspectCount + ' سطر شكله معكوس بس مش متأكد منه، فسيبته زي ما هو. راجعه بعينك.');
+    }
+    if (latinInReversed) {
+      warnings.push('فيه كلام إنجليزي جوه سطر عربي معكوس. الإنجليزي مش بيترجع لشكله لو كان هو نفسه معكوس، راجعه.');
+    }
+    if (new RegExp('(?:[' + LETTER + ']\\s){4,}[' + LETTER + ']').test(text)) {
+      warnings.push('فيه حروف عربية مفصولة بمسافات. مش بلحمها لأن المسافة ممكن تكون أصلية، فلازم تتصلح بإيدك.');
+    }
+    if (/[\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text)) {
+      warnings.push('فضلت حروف بأشكال العرض ما قدرتش أحولها. غالبا رمز نادر أو تركيبة غريبة.');
+    }
+
+    return { text: text, fixes: fixes, warnings: warnings, stats: stats };
+  }
+
+  return { fixText: fixText, _score: score, _reverseClusters: reverseClusters, _repairLine: repairLine };
+})();
+
+if (typeof window !== 'undefined') window.ArabicFixer = ArabicFixer;
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $('input'), output = $('output'), statusEl = $('status'),
+      fixesEl = $('fixes'), warnBox = $('warnBox'), warnList = $('warnList'),
+      inCount = $('inCount'), copyBtn = $('copyBtn');
+
+  var SAMPLES = [
+    "ﻪﺗﺎﻛﺮﺑﻭ ﻪﻠﻟﺍ ﺔﻤﺣﺭﻭ ﻢﻜﻴﻠﻋ ﻡﻼﺴﻟﺍ",
+    "ﻒﻠﻤﻟﺍ ﻊﻓﺭ ﻢﺗ report_v2.pdf ﻲﻓ ﺮﻓﺮﻴﺴﻟﺍ ﻰﻟﺇ 2026-12-16 ﺔﻋﺎﺴﻟﺍ 9:30",
+    "ﻻ ﻳﻤﻜـﻦ ﺃﻥـ ﻳﻜﻮﻥ ﺍﻟﻜﻼﻡ ﻭﺍﺿﺤﺎ ﺑﺪﻭﻥ ﺣﺮﻭﻑ ﻣﺘﺼﻠﺔ",
+    "ا ل س ل ا م ع ل ي ك م و ر ح م ة ا ل ل ه"
+];
+  var sampleIdx = 0;
+
+  function refreshCount() {
+    var n = input.value.length;
+    inCount.textContent = n ? n + ' حرف' : '0 حرف';
+  }
+
+  function run() {
+    var res = ArabicFixer.fixText(input.value);
+    output.value = res.text;
+    statusEl.className = 'status';
+    fixesEl.innerHTML = '';
+
+    if (!input.value.trim()) {
+      statusEl.textContent = '';
+      return;
+    }
+    if (!res.fixes.length) {
+      if (res.warnings.length) statusEl.textContent = 'النص زي ما هو — شوف الملاحظات اللي تحت.';
+      var none = document.createElement('span');
+      none.className = 'chip none';
+      none.textContent = 'مفيش تغيير في النص';
+      fixesEl.appendChild(none);
+    } else {
+      res.fixes.forEach(function (f) {
+        var c = document.createElement('span');
+        c.className = 'chip';
+        c.textContent = f.label + ' (';
+        var b = document.createElement('b');
+        b.textContent = String(f.count);
+        c.appendChild(b);
+        c.appendChild(document.createTextNode(')'));
+        fixesEl.appendChild(c);
+      });
+      statusEl.className = 'status ok';
+      statusEl.textContent = 'خلص. راجع النتيجة قبل ما تنسخ.';
+    }
+
+    warnList.innerHTML = '';
+    if (res.warnings.length) {
+      res.warnings.forEach(function (w) {
+        var li = document.createElement('li');
+        li.textContent = w;
+        warnList.appendChild(li);
+      });
+      warnBox.classList.remove('hidden');
+    } else {
+      warnBox.classList.add('hidden');
+    }
+  }
+
+  function copyOut() {
+    var t = output.value;
+    if (!t) return;
+    var done = function () {
+      copyBtn.textContent = 'اتنسخ ✓';
+      copyBtn.classList.add('done');
+      setTimeout(function () { copyBtn.textContent = 'انسخ'; copyBtn.classList.remove('done'); }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(done, fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = t;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  }
+
+  $('fixBtn').addEventListener('click', run);
+  copyBtn.addEventListener('click', copyOut);
+  $('clearBtn').addEventListener('click', function () {
+    input.value = '';
+    output.value = '';
+    fixesEl.innerHTML = '';
+    statusEl.textContent = '';
+    warnBox.classList.add('hidden');
+    refreshCount();
+    input.focus();
+  });
+  $('sampleBtn').addEventListener('click', function () {
+    input.value = SAMPLES[sampleIdx % SAMPLES.length];
+    sampleIdx++;
+    refreshCount();
+    run();
+  });
+  input.addEventListener('input', refreshCount);
+  input.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+  });
+
+  refreshCount();
+
+  // ?demo=N loads a sample and fixes it on load (used for screenshots and quick checks).
+  var demo = new URLSearchParams(location.search).get('demo');
+  if (demo !== null) {
+    input.value = SAMPLES[(Math.max(1, parseInt(demo, 10) || 1) - 1) % SAMPLES.length];
+    refreshCount();
+    run();
+  }
+})();
+</script>
+</body>
+</html>
