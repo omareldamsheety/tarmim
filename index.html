@@ -134,6 +134,8 @@
   .drop .box strong{display:block;font-size:1.1rem;margin-bottom:6px;color:var(--accent-d)}
   .drop .box span{display:block;font-size:.88rem;color:var(--muted);line-height:1.7}
   .drop .box em{display:block;margin-top:10px;font-style:normal;font-size:.78rem;color:#9b978e;letter-spacing:.02em}
+  /* .drop sets display:flex, so .hidden has to win over it explicitly */
+  .drop.hidden{display:none}
 </style>
 </head>
 <body>
