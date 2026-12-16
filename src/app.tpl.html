@@ -25,7 +25,7 @@
   }
   .wrap{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
 
-  header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
   .brand{display:flex;align-items:center;gap:14px}
   .mark{
     width:52px;height:52px;border-radius:15px;flex:0 0 auto;
@@ -35,11 +35,18 @@
     box-shadow:0 6px 16px rgba(15,118,110,.28);
   }
   h1{font-size:1.32rem;margin:0 0 3px;letter-spacing:0}
-  .sub{margin:0;color:var(--muted);font-size:.92rem}
+  .sub{margin:0;color:var(--muted);font-size:.92rem;max-width:52ch}
+  .head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .badge{
     font-size:.76rem;color:var(--accent-d);background:var(--accent-soft);
     border:1px solid #cfe6e1;border-radius:999px;padding:6px 12px;white-space:nowrap
   }
+  .lang{display:flex;border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px}
+  .lang button{
+    font-family:var(--ui);font-size:.8rem;font-weight:600;border:0;background:transparent;
+    color:#5b6068;border-radius:999px;padding:6px 12px;cursor:pointer;line-height:1.2
+  }
+  .lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
 
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
   @media (max-width:880px){ .grid{grid-template-columns:1fr} }
@@ -78,6 +85,19 @@
   .btn.small.done{background:var(--accent-soft);border-color:#bfe0da;color:var(--accent-d)}
   .kbd{font-size:.74rem;color:#9b978e;margin-inline-start:auto}
 
+  .option{
+    margin-top:14px;border:1px dashed #ddd8cc;border-radius:12px;padding:11px 13px;background:#fcfbf7;
+  }
+  .option.on{border-color:#f0dcb4;background:var(--warn-bg)}
+  .option label{display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-size:.9rem;font-weight:600;color:#3f4348}
+  .option input{margin-top:2px;width:16px;height:16px;accent-color:#9a5b06;flex:0 0 auto}
+  .option .tag{
+    font-size:.68rem;font-weight:700;color:var(--warn);background:#fbeccb;border:1px solid var(--warn-line);
+    border-radius:999px;padding:2px 8px;margin-inline-start:6px;vertical-align:1px;white-space:nowrap
+  }
+  .option p{margin:7px 0 0;font-size:.8rem;line-height:1.7;color:#7a6a4d}
+  .option.on p{color:#6b4a12}
+
   .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
   .chip{
     font-size:.79rem;background:var(--accent-soft);color:var(--accent-d);
@@ -85,6 +105,7 @@
   }
   .chip b{font-weight:700}
   .chip.none{background:#f5f4f0;color:#7a766d;border-color:#e6e2d9}
+  .chip.guess{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-line)}
   .status{font-size:.84rem;color:var(--muted);margin-top:10px;min-height:1.2em}
   .status.ok{color:var(--accent-d)}
 
@@ -100,6 +121,19 @@
   .limits li b{font-weight:600}
   footer{margin-top:26px;color:#9b978e;font-size:.8rem;text-align:center;line-height:1.8}
   footer code{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;background:#eceae3;padding:1px 5px;border-radius:4px}
+
+  /* drop target */
+  .drop{
+    position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
+    background:rgba(15,118,110,.10);backdrop-filter:blur(1.5px);pointer-events:none
+  }
+  .drop .box{
+    background:#fff;border:2px dashed var(--accent);border-radius:20px;padding:30px 40px;text-align:center;
+    box-shadow:0 18px 50px rgba(15,118,110,.22);max-width:min(90vw,460px)
+  }
+  .drop .box strong{display:block;font-size:1.1rem;margin-bottom:6px;color:var(--accent-d)}
+  .drop .box span{display:block;font-size:.88rem;color:var(--muted);line-height:1.7}
+  .drop .box em{display:block;margin-top:10px;font-style:normal;font-size:.78rem;color:#9b978e;letter-spacing:.02em}
 </style>
 </head>
 <body>
@@ -109,18 +143,24 @@
     <div class="brand">
       <div class="mark">ع</div>
       <div>
-        <h1>مصحّح النص العربي المكسور</h1>
-        <p class="sub">الصق نص خارج بايظ من PDF أو Word، واضغط «صحّح النص».</p>
+        <h1 id="appTitle">مصحّح النص العربي المكسور</h1>
+        <p class="sub" id="appSub">الصق نص خارج بايظ من PDF أو Word، أو اسحب ملف .txt أو .docx، واضغط «صحّح النص».</p>
       </div>
     </div>
-    <span class="badge">نسخة 0.1 · ملف واحد · شغال أوفلاين</span>
+    <div class="head-right">
+      <span class="badge" id="badge">نسخة 0.2 · ملف واحد · شغال أوفلاين</span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="ar" aria-pressed="true">عربي</button>
+        <button type="button" data-lang="en" aria-pressed="false">English</button>
+      </div>
+    </div>
   </header>
 
   <main>
     <section class="grid">
       <div class="card">
         <div class="card-head">
-          <h2>النص المكسور</h2>
+          <h2 id="inTitle">النص المكسور</h2>
           <span class="hint" id="inCount">0 حرف</span>
         </div>
         <textarea id="input" dir="auto" spellcheck="false"
@@ -128,14 +168,22 @@
         <div class="row">
           <button class="btn primary" id="fixBtn">صحّح النص</button>
           <button class="btn ghost" id="sampleBtn">جرّب مثال</button>
+          <button class="btn ghost" id="openBtn">افتح ملف</button>
           <button class="btn ghost" id="clearBtn">امسح</button>
-          <span class="kbd">Ctrl + Enter</span>
+          <span class="kbd" id="kbdHint">Ctrl + Enter</span>
+        </div>
+        <div class="option" id="joinBox">
+          <label for="joinToggle">
+            <input type="checkbox" id="joinToggle">
+            <span><span id="joinLabel">لحم الحروف المفصولة</span><span class="tag" id="joinTag">تخمين</span></span>
+          </label>
+          <p id="joinHint">متطفي افتراضيًا.</p>
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2>النص بعد التصحيح</h2>
+          <h2 id="outTitle">النص بعد التصحيح</h2>
           <button class="btn small" id="copyBtn">انسخ</button>
         </div>
         <textarea id="output" dir="auto" readonly placeholder="النتيجة هتظهر هنا…"></textarea>
@@ -145,31 +193,38 @@
     </section>
 
     <section class="card warn hidden" id="warnBox">
-      <h2>حاجات راجعها بنفسك</h2>
+      <h2 id="warnTitle">حاجات راجعها بنفسك</h2>
       <ul id="warnList"></ul>
     </section>
 
     <section class="card limits">
-      <h2>اللي الأداة مش بتصلحه</h2>
-      <p class="hint">الأداة بتصلح شكل الحروف وترتيبها، مش بتخمّن الكلام اللي ضاع.</p>
-      <ul>
-        <li><b>حروف ناقصة أو متبدلة من الأصل</b> (غلط OCR): مش بيخترع حروف مكانها.</li>
-        <li><b>حروف عربية مفصولة بمسافات</b>: مش بيلحمها، لأن المسافة ممكن تكون أصلية، وبيحذّرك بدل ما يخمّن.</li>
-        <li><b>الأرقام</b>: مش بيلمسها خالص، فلو الأرقام نفسها كانت معكوسة هتفضل معكوسة.</li>
-        <li><b>إنجليزي جوه سطر عربي معكوس</b>: الكلام العربي بيرجع، الإنجليزي لأ.</li>
-        <li><b>كلمات اتلخبط ترتيبها مش بالعكس</b> (زي نص متعدد الأعمدة): مش بيحاول يرتبها.</li>
-        <li><b>التشكيل</b>: بيشيل المكرر والغلط، بس مش بيضيف تشكيل ناقص.</li>
-        <li>لو النص سليم من الأول، بيطلعه زي ما هو من غير أي تغيير.</li>
-      </ul>
+      <h2 id="limitsTitle">اللي الأداة مش بتصلحه</h2>
+      <p class="hint" id="limitsHint">الأداة بتصلح شكل الحروف وترتيبها، مش بتخمّن الكلام اللي ضاع.</p>
+      <ul id="limitsList"></ul>
     </section>
 
     <footer>
-      ملف HTML واحد، من غير أي مكتبة أو اتصال بالنت. النص بيتم معالجته في المتصفح بس، ومش بيتبعت لأي مكان.<br>
-      <code>index.html</code> — نسخة أولى، مفتوحة المصدر بترخيص MIT.
+      <span id="foot1">ملف HTML واحد، من غير أي مكتبة أو اتصال بالنت. النص بيتم معالجته في المتصفح بس، ومش بيتبعت لأي مكان.</span><br>
+      <code>index.html</code> — <span id="foot2">نسخة 0.2، مفتوحة المصدر بترخيص MIT.</span>
     </footer>
   </main>
 </div>
 
+<div class="drop hidden" id="dropZone" aria-hidden="true">
+  <div class="box">
+    <strong id="dropTitle">سيب الملف هنا</strong>
+    <span id="dropHint">بيتقرا جوه المتصفح — مفيش أي حاجة بتترفع لأي مكان.</span>
+    <em id="dropTypes">.txt أو .docx</em>
+  </div>
+</div>
+<input type="file" id="fileInput" accept=".txt,.docx,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden">
+
+<script id="tarmim-messages">
+/*__MESSAGES__*/
+</script>
+<script id="tarmim-docx">
+/*__DOCX__*/
+</script>
 <script id="fixer-core">
 /*__CORE__*/
 </script>
@@ -179,37 +234,106 @@
   var $ = function (id) { return document.getElementById(id); };
   var input = $('input'), output = $('output'), statusEl = $('status'),
       fixesEl = $('fixes'), warnBox = $('warnBox'), warnList = $('warnList'),
-      inCount = $('inCount'), copyBtn = $('copyBtn');
+      inCount = $('inCount'), copyBtn = $('copyBtn'), joinToggle = $('joinToggle'),
+      joinBox = $('joinBox'), fileInput = $('fileInput'), dropZone = $('dropZone');
 
   var SAMPLES = __SAMPLES__;
   var sampleIdx = 0;
+  var lang = 'ar';
+  var last = null;
 
-  function refreshCount() {
-    var n = input.value.length;
-    inCount.textContent = n ? n + ' حرف' : '0 حرف';
+  function t(key, params) { return TarmimMessages.t(lang, key, params); }
+
+  /* ---------- language ---------- */
+  var LIMIT_ITEMS = [1, 2, 3, 4, 5, 6, 7];
+
+  function applyLang(next) {
+    lang = next;
+    var html = document.documentElement;
+    html.lang = lang;
+    html.dir = TarmimMessages.dir(lang);
+    document.title = t('htmlTitle');
+
+    $('appTitle').textContent = t('appTitle');
+    $('appSub').textContent = t('subtitle');
+    $('badge').textContent = t('badge');
+    $('inTitle').textContent = t('brokenText');
+    $('outTitle').textContent = t('fixedText');
+    $('fixBtn').textContent = t('fixBtn');
+    $('sampleBtn').textContent = t('sampleBtn');
+    $('openBtn').textContent = t('openFile');
+    $('clearBtn').textContent = t('clearBtn');
+    $('kbdHint').textContent = t('kbd');
+    $('copyBtn').textContent = t('copyBtn');
+    $('joinLabel').textContent = t('joinLabel');
+    $('joinHint').textContent = t('joinHint');
+    $('warnTitle').textContent = t('warnTitle');
+    $('limitsTitle').textContent = t('limitsTitle');
+    $('limitsHint').textContent = t('limitsHint');
+    $('foot1').textContent = t('footer1');
+    $('foot2').textContent = t('footer2');
+    $('dropTitle').textContent = t('dropTitle');
+    $('dropHint').textContent = t('dropHint');
+    $('dropTypes').textContent = t('dropTypes');
+    input.placeholder = t('placeholderIn');
+    output.placeholder = t('placeholderOut');
+
+    var ul = $('limitsList');
+    ul.innerHTML = '';
+    LIMIT_ITEMS.forEach(function (n) {
+      var li = document.createElement('li');
+      var b = document.createElement('b');
+      b.textContent = t('limits_' + n + '_b');
+      li.appendChild(b);
+      li.appendChild(document.createTextNode(t('limits_' + n + '_t')));
+      ul.appendChild(li);
+    });
+    var last8 = document.createElement('li');
+    last8.textContent = t('limits_8');
+    ul.appendChild(last8);
+
+    Array.prototype.forEach.call(document.querySelectorAll('.lang button'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
+    });
+
+    try { localStorage.setItem('tarmim.lang', lang); } catch (e) {}
+    refreshCount();
+    if (last) render(last);
   }
 
-  function run() {
-    var res = ArabicFixer.fixText(input.value);
+  Array.prototype.forEach.call(document.querySelectorAll('.lang button'), function (b) {
+    b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang')); });
+  });
+
+  /* ---------- text area + fix ---------- */
+  function refreshCount() {
+    var n = input.value.length;
+    inCount.textContent = n ? t('charCount', { n: n }) : t('charCount', { n: 0 });
+  }
+
+  function options() {
+    return { joinSeparated: !!joinToggle.checked };
+  }
+
+  function render(res) {
     output.value = res.text;
     statusEl.className = 'status';
     fixesEl.innerHTML = '';
+    warnList.innerHTML = '';
 
-    if (!input.value.trim()) {
-      statusEl.textContent = '';
-      return;
-    }
+    if (!input.value.trim()) { statusEl.textContent = ''; warnBox.classList.add('hidden'); return; }
+
     if (!res.fixes.length) {
-      if (res.warnings.length) statusEl.textContent = 'النص زي ما هو — شوف الملاحظات اللي تحت.';
+      if (res.warnings.length) statusEl.textContent = t('statusNoChange');
       var none = document.createElement('span');
       none.className = 'chip none';
-      none.textContent = 'مفيش تغيير في النص';
+      none.textContent = t('noChange');
       fixesEl.appendChild(none);
     } else {
       res.fixes.forEach(function (f) {
         var c = document.createElement('span');
-        c.className = 'chip';
-        c.textContent = f.label + ' (';
+        c.className = 'chip' + (f.key === 'joined' ? ' guess' : '');
+        c.textContent = TarmimMessages.fixLabel(lang, f.key) + ' (';
         var b = document.createElement('b');
         b.textContent = String(f.count);
         c.appendChild(b);
@@ -217,14 +341,13 @@
         fixesEl.appendChild(c);
       });
       statusEl.className = 'status ok';
-      statusEl.textContent = 'خلص. راجع النتيجة قبل ما تنسخ.';
+      statusEl.textContent = t('statusDone');
     }
 
-    warnList.innerHTML = '';
     if (res.warnings.length) {
       res.warnings.forEach(function (w) {
         var li = document.createElement('li');
-        li.textContent = w;
+        li.textContent = TarmimMessages.warnText(lang, w);
         warnList.appendChild(li);
       });
       warnBox.classList.remove('hidden');
@@ -233,20 +356,25 @@
     }
   }
 
+  function run() {
+    last = ArabicFixer.fixText(input.value, options());
+    render(last);
+  }
+
   function copyOut() {
-    var t = output.value;
-    if (!t) return;
+    var txt = output.value;
+    if (!txt) return;
     var done = function () {
-      copyBtn.textContent = 'اتنسخ ✓';
+      copyBtn.textContent = t('copiedBtn');
       copyBtn.classList.add('done');
-      setTimeout(function () { copyBtn.textContent = 'انسخ'; copyBtn.classList.remove('done'); }, 1600);
+      setTimeout(function () { copyBtn.textContent = t('copyBtn'); copyBtn.classList.remove('done'); }, 1600);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(t).then(done, fallback);
+      navigator.clipboard.writeText(txt).then(done, fallback);
     } else fallback();
     function fallback() {
       var ta = document.createElement('textarea');
-      ta.value = t;
+      ta.value = txt;
       ta.setAttribute('readonly', '');
       ta.style.position = 'fixed';
       ta.style.top = '-1000px';
@@ -265,6 +393,7 @@
     fixesEl.innerHTML = '';
     statusEl.textContent = '';
     warnBox.classList.add('hidden');
+    last = null;
     refreshCount();
     input.focus();
   });
@@ -278,11 +407,97 @@
   input.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
   });
+  joinToggle.addEventListener('change', function () {
+    joinBox.classList.toggle('on', !!joinToggle.checked);
+    if (last) run();
+  });
 
-  refreshCount();
+  /* ---------- files: .txt straight in, .docx unpacked here ---------- */
+  function loadText(name, text) {
+    input.value = text;
+    refreshCount();
+    run();
+    statusEl.className = 'status ok';
+    statusEl.textContent = t('fileDone', { name: name });
+  }
+
+  function fail(msg) {
+    statusEl.className = 'status';
+    statusEl.textContent = msg;
+  }
+
+  function readTxt(file) {
+    var reader = new FileReader();
+    reader.onload = function () { loadText(file.name, String(reader.result)); };
+    reader.onerror = function () { fail(t('fileEmpty')); };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function readDocx(file) {
+    if (typeof DecompressionStream === 'undefined') { fail(t('fileNoStream')); return; }
+    statusEl.className = 'status';
+    statusEl.textContent = t('fileLoading');
+    var reader = new FileReader();
+    reader.onload = function () {
+      TarmimDocx.extract(reader.result).then(function (text) {
+        if (!text.trim()) { fail(t('fileEmpty')); return; }
+        loadText(file.name, text);
+      }, function () { fail(t('fileBadDocx')); });
+    };
+    reader.onerror = function () { fail(t('fileBadDocx')); };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function takeFile(file) {
+    if (!file) return;
+    var name = (file.name || '').toLowerCase();
+    if (/\.docx$/.test(name)) readDocx(file);
+    else if (/\.(txt|text|md|csv)$/.test(name) || file.type === 'text/plain') readTxt(file);
+    else fail(t('fileBadType'));
+  }
+
+  $('openBtn').addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function () {
+    takeFile(fileInput.files && fileInput.files[0]);
+    fileInput.value = '';
+  });
+
+  var dragDepth = 0;
+  function showDrop(on) { dropZone.classList.toggle('hidden', !on); }
+  window.addEventListener('dragenter', function (e) {
+    e.preventDefault();
+    dragDepth++;
+    showDrop(true);
+  });
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('dragleave', function (e) {
+    e.preventDefault();
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) showDrop(false);
+  });
+  window.addEventListener('drop', function (e) {
+    e.preventDefault();
+    dragDepth = 0;
+    showDrop(false);
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if (files && files.length) takeFile(files[0]);
+  });
+
+  /* ---------- boot ---------- */
+  var saved = null;
+  try { saved = localStorage.getItem('tarmim.lang'); } catch (e) {}
+  var q = new URLSearchParams(location.search);
+  var qLang = q.get('lang');
+  applyLang(qLang === 'en' || qLang === 'ar' ? qLang : (saved === 'en' ? 'en' : 'ar'));
+
+  // ?join=1 turns the opt-in mode on before a demo runs.
+  if (q.get('join') === '1') {
+    joinToggle.checked = true;
+    joinBox.classList.add('on');
+  }
 
   // ?demo=N loads a sample and fixes it on load (used for screenshots and quick checks).
-  var demo = new URLSearchParams(location.search).get('demo');
+  var demo = q.get('demo');
   if (demo !== null) {
     input.value = SAMPLES[(Math.max(1, parseInt(demo, 10) || 1) - 1) % SAMPLES.length];
     refreshCount();

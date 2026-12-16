@@ -1,12 +1,34 @@
 {
   "name": "tarmim",
-  "version": "0.1.0",
-  "description": "Repair Arabic text broken by copy and paste from PDFs. One offline HTML file.",
+  "version": "0.2.0",
+  "description": "Repair Arabic text broken by copy and paste from PDFs. One offline HTML file, plus a CLI.",
   "license": "MIT",
   "author": "Omar Eldamsheety",
-  "keywords": ["arabic", "rtl", "pdf", "text-repair", "bidi", "unicode"],
+  "homepage": "https://omareldamsheety.github.io/tarmim/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omareldamsheety/tarmim.git"
+  },
+  "keywords": ["arabic", "rtl", "pdf", "text-repair", "bidi", "unicode", "ocr", "cli"],
+  "bin": {
+    "tarmim": "bin/tarmim.mjs"
+  },
+  "files": [
+    "index.html",
+    "bin/tarmim.mjs",
+    "src/core.js",
+    "src/messages.js",
+    "src/docx.js",
+    "README.md",
+    "README.ar.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "build": "python3 build/gen_assets.py && python3 build/build.py",
-    "test": "node tests/run-tests.mjs && node tests/bench.mjs"
+    "test": "node tests/run-tests.mjs && node tests/bench.mjs && node tests/docx.mjs && node tests/cli.mjs"
   }
 }
