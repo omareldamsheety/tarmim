@@ -1,0 +1,74 @@
+[
+ {
+  "id": "S1",
+  "title": "Presentation forms, order intact",
+  "clean": "هذا نص عربي استُخرج من ملف PDF بصيغة مشوهة.",
+  "damaged": "ﻫﺬﺍ ﻧﺺ ﻋﺮﺑﻲ ﺍﺳﺘُﺨﺮﺝ ﻣﻦ ﻣﻠﻒ PDF ﺑﺼﻴﻐﺔ ﻣﺸﻮﻫﺔ.",
+  "expect": "هذا نص عربي استُخرج من ملف PDF بصيغة مشوهة.",
+  "note": ""
+ },
+ {
+  "id": "S2",
+  "title": "Fully reversed line plus presentation forms (the classic PDF case)",
+  "clean": "السلام عليكم ورحمة الله وبركاته",
+  "damaged": "ﻪﺗﺎﻛﺮﺑﻭ ﻪﻠﻟﺍ ﺔﻤﺣﺭﻭ ﻢﻜﻴﻠﻋ ﻡﻼﺴﻟﺍ",
+  "expect": "السلام عليكم ورحمة الله وبركاته",
+  "note": ""
+ },
+ {
+  "id": "S3",
+  "title": "Fully reversed line, base letters only",
+  "clean": "يجب أن يقرأ المستخدم النص بشكل صحيح قبل النسخ",
+  "damaged": "خسنلا لبق حيحص لكشب صنلا مدختسملا أرقي نأ بجي",
+  "expect": "يجب أن يقرأ المستخدم النص بشكل صحيح قبل النسخ",
+  "note": ""
+ },
+ {
+  "id": "S4",
+  "title": "Lam-alef ligature and planted tatweel",
+  "clean": "لا يمكن أن يكون الكلام واضحا بدون حروف متصلة",
+  "damaged": "ﻻ ﻳﻤﻜـﻦ ﺃﻥـ ﻳﻜﻮﻥ ﺍﻟﻜﻼﻡ ﻭﺍﺿﺤﺎ ﺑﺪﻭﻥ ﺣﺮﻭﻑ ﻣﺘﺼﻠﺔ",
+  "expect": "لا يمكن أن يكون الكلام واضحا بدون حروف متصلة",
+  "note": ""
+ },
+ {
+  "id": "S5",
+  "title": "Doubled marks, bidi controls, zero-width joiners",
+  "clean": "كتابٌ مُفيدٌ عن النحوِ العربيِّ",
+  "damaged": "‏‫كتابٌٌ مُفيدٌ‍ عن‌ النحوِِ العربيًِّ‬‎",
+  "expect": "كتابٌ مُفيدٌ عن النحوِ العربيِّ",
+  "note": ""
+ },
+ {
+  "id": "S6",
+  "title": "Arabic reversed while English and numbers stay intact",
+  "clean": "تم رفع الملف report_v2.pdf إلى السيرفر في 2026-12-16 الساعة 9:30",
+  "damaged": "ﻒﻠﻤﻟﺍ ﻊﻓﺭ ﻢﺗ report_v2.pdf ﻲﻓ ﺮﻓﺮﻴﺴﻟﺍ ﻰﻟﺇ 2026-12-16 ﺔﻋﺎﺴﻟﺍ 9:30",
+  "expect": "تم رفع الملف report_v2.pdf إلى السيرفر في 2026-12-16 الساعة 9:30",
+  "note": ""
+ },
+ {
+  "id": "S7",
+  "title": "Three lines: first and last reversed, middle one fine",
+  "clean": "التقرير السنوي جاهز للمراجعة\nأرسل الملف على البريد قبل يوم الخميس\nالاجتماع الساعة العاشرة صباحا",
+  "damaged": "ﺔﻌﺟﺍﺮﻤﻠﻟ ﺰﻫﺎﺟ ﻱﻮﻨﺴﻟﺍ ﺮﻳﺮﻘﺘﻟﺍ\nأرسل الملف على البريد قبل يوم الخميس\nاحابص ةرشاعلا ةعاسلا عامتجالا",
+  "expect": "التقرير السنوي جاهز للمراجعة\nأرسل الملف على البريد قبل يوم الخميس\nالاجتماع الساعة العاشرة صباحا",
+  "note": ""
+ },
+ {
+  "id": "S9",
+  "title": "Every word reversed, word order intact",
+  "clean": "الكتاب على الطاولة والقلم بجانبه.",
+  "damaged": "باتكلا ىلع ةلواطلا ملقلاو هبناجب.",
+  "expect": "الكتاب على الطاولة والقلم بجانبه.",
+  "note": ""
+ },
+ {
+  "id": "S8",
+  "title": "Letters split by spaces (not fixable, must be left alone)",
+  "clean": "السلام عليكم ورحمة الله",
+  "damaged": "ا ل س ل ا م ع ل ي ك م و ر ح م ة ا ل ل ه",
+  "expect": "ا ل س ل ا م ع ل ي ك م و ر ح م ة ا ل ل ه",
+  "note": "unfixable"
+ }
+]
