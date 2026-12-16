@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مصحّح النص العربي المكسور</title>
+<meta name="description" content="أداة أوفلاين بتصلح النص العربي اللي بيطلع مكسور من ملفات PDF وملفات الوورد.">
+<style>
+  :root{
+    --bg:#f4f2ec; --bg2:#eef4f1; --card:#ffffff; --ink:#16181d; --muted:#6b7280;
+    --line:#e3dfd6; --accent:#0f766e; --accent-d:#0b5d57; --accent-soft:#e4f2ef;
+    --warn:#9a5b06; --warn-bg:#fdf5e4; --warn-line:#f0dcb4;
+    --ui: "Segoe UI", "Helvetica Neue", Arial, Tahoma, sans-serif;
+    --ar: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", "Times New Roman", serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--ui); color:var(--ink); min-height:100vh;
+    background:
+      radial-gradient(1100px 500px at 85% -10%, #e7f3ef 0%, rgba(231,243,239,0) 60%),
+      radial-gradient(900px 420px at 5% 0%, #f7efe4 0%, rgba(247,239,228,0) 55%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
+
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .mark{
+    width:52px;height:52px;border-radius:15px;flex:0 0 auto;
+    background:linear-gradient(145deg,#12877c,#0b5d57);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--ar);font-size:30px;line-height:1;
+    box-shadow:0 6px 16px rgba(15,118,110,.28);
+  }
+  h1{font-size:1.32rem;margin:0 0 3px;letter-spacing:0}
+  .sub{margin:0;color:var(--muted);font-size:.92rem}
+  .badge{
+    font-size:.76rem;color:var(--accent-d);background:var(--accent-soft);
+    border:1px solid #cfe6e1;border-radius:999px;padding:6px 12px;white-space:nowrap
+  }
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  @media (max-width:880px){ .grid{grid-template-columns:1fr} }
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:16px;box-shadow:0 1px 2px rgba(20,20,20,.04),0 10px 26px rgba(20,20,20,.05);
+  }
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;min-height:32px}
+  .card-head h2{font-size:.98rem;margin:0;font-weight:600}
+  .hint{color:var(--muted);font-size:.8rem}
+
+  textarea{
+    width:100%;min-height:250px;resize:vertical;display:block;
+    font-family:var(--ar);font-size:1.12rem;line-height:2.05;color:var(--ink);
+    background:#fcfcfa;border:1px solid var(--line);border-radius:11px;padding:14px 15px;
+    outline:none;transition:border-color .15s, box-shadow .15s;
+  }
+  textarea::placeholder{color:#a8a49c;font-family:var(--ui);font-size:.92rem;line-height:1.7}
+  textarea:focus{border-color:#9ecfc7;box-shadow:0 0 0 3px rgba(15,118,110,.10)}
+  #output{background:#fbfdfc}
+
+  .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .btn{
+    font-family:var(--ui);font-size:.92rem;font-weight:600;border-radius:10px;
+    padding:10px 18px;border:1px solid transparent;cursor:pointer;
+    transition:transform .08s, background .15s, border-color .15s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(15,118,110,.25)}
+  .btn.primary:hover{background:var(--accent-d)}
+  .btn.ghost{background:#fff;border-color:var(--line);color:#3f4348}
+  .btn.ghost:hover{background:#f7f6f2;border-color:#d8d3c8}
+  .btn.small{padding:6px 13px;font-size:.83rem;background:#fff;border-color:var(--line);color:#3f4348;font-weight:600}
+  .btn.small:hover{background:var(--accent-soft);border-color:#cfe6e1;color:var(--accent-d)}
+  .btn.small.done{background:var(--accent-soft);border-color:#bfe0da;color:var(--accent-d)}
+  .kbd{font-size:.74rem;color:#9b978e;margin-inline-start:auto}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .chip{
+    font-size:.79rem;background:var(--accent-soft);color:var(--accent-d);
+    border:1px solid #cfe6e1;border-radius:999px;padding:5px 11px;white-space:nowrap
+  }
+  .chip b{font-weight:700}
+  .chip.none{background:#f5f4f0;color:#7a766d;border-color:#e6e2d9}
+  .status{font-size:.84rem;color:var(--muted);margin-top:10px;min-height:1.2em}
+  .status.ok{color:var(--accent-d)}
+
+  .warn{margin-top:18px;background:var(--warn-bg);border-color:var(--warn-line)}
+  .warn h2{color:var(--warn);font-size:.95rem}
+  .warn ul{margin:6px 0 0;padding-inline-start:20px;color:#6b4a12;font-size:.9rem;line-height:1.85}
+  .hidden{display:none}
+
+  .limits{margin-top:18px}
+  .limits h2{font-size:.95rem;margin:0 0 4px}
+  .limits p.hint{margin:0 0 8px}
+  .limits ul{margin:0;padding-inline-start:20px;font-size:.9rem;line-height:1.9;color:#3f4348}
+  .limits li b{font-weight:600}
+  footer{margin-top:26px;color:#9b978e;font-size:.8rem;text-align:center;line-height:1.8}
+  footer code{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;background:#eceae3;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark">ع</div>
+      <div>
+        <h1>مصحّح النص العربي المكسور</h1>
+        <p class="sub">الصق نص خارج بايظ من PDF أو Word، واضغط «صحّح النص».</p>
+      </div>
+    </div>
+    <span class="badge">نسخة 0.1 · ملف واحد · شغال أوفلاين</span>
+  </header>
+
+  <main>
+    <section class="grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>النص المكسور</h2>
+          <span class="hint" id="inCount">0 حرف</span>
+        </div>
+        <textarea id="input" dir="auto" spellcheck="false"
+          placeholder="الصق هنا النص اللي طالع مقلوب أو بحروف متصلة غريبة…"></textarea>
+        <div class="row">
+          <button class="btn primary" id="fixBtn">صحّح النص</button>
+          <button class="btn ghost" id="sampleBtn">جرّب مثال</button>
+          <button class="btn ghost" id="clearBtn">امسح</button>
+          <span class="kbd">Ctrl + Enter</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>النص بعد التصحيح</h2>
+          <button class="btn small" id="copyBtn">انسخ</button>
+        </div>
+        <textarea id="output" dir="auto" readonly placeholder="النتيجة هتظهر هنا…"></textarea>
+        <div class="chips" id="fixes"></div>
+        <div class="status" id="status"></div>
+      </div>
+    </section>
+
+    <section class="card warn hidden" id="warnBox">
+      <h2>حاجات راجعها بنفسك</h2>
+      <ul id="warnList"></ul>
+    </section>
+
+    <section class="card limits">
+      <h2>اللي الأداة مش بتصلحه</h2>
+      <p class="hint">الأداة بتصلح شكل الحروف وترتيبها، مش بتخمّن الكلام اللي ضاع.</p>
+      <ul>
+        <li><b>حروف ناقصة أو متبدلة من الأصل</b> (غلط OCR): مش بيخترع حروف مكانها.</li>
+        <li><b>حروف عربية مفصولة بمسافات</b>: مش بيلحمها، لأن المسافة ممكن تكون أصلية، وبيحذّرك بدل ما يخمّن.</li>
+        <li><b>الأرقام</b>: مش بيلمسها خالص، فلو الأرقام نفسها كانت معكوسة هتفضل معكوسة.</li>
+        <li><b>إنجليزي جوه سطر عربي معكوس</b>: الكلام العربي بيرجع، الإنجليزي لأ.</li>
+        <li><b>كلمات اتلخبط ترتيبها مش بالعكس</b> (زي نص متعدد الأعمدة): مش بيحاول يرتبها.</li>
+        <li><b>التشكيل</b>: بيشيل المكرر والغلط، بس مش بيضيف تشكيل ناقص.</li>
+        <li>لو النص سليم من الأول، بيطلعه زي ما هو من غير أي تغيير.</li>
+      </ul>
+    </section>
+
+    <footer>
+      ملف HTML واحد، من غير أي مكتبة أو اتصال بالنت. النص بيتم معالجته في المتصفح بس، ومش بيتبعت لأي مكان.<br>
+      <code>index.html</code> — نسخة أولى، مفتوحة المصدر بترخيص MIT.
+    </footer>
+  </main>
+</div>
+
+<script id="fixer-core">
+/*__CORE__*/
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $('input'), output = $('output'), statusEl = $('status'),
+      fixesEl = $('fixes'), warnBox = $('warnBox'), warnList = $('warnList'),
+      inCount = $('inCount'), copyBtn = $('copyBtn');
+
+  var SAMPLES = __SAMPLES__;
+  var sampleIdx = 0;
+
+  function refreshCount() {
+    var n = input.value.length;
+    inCount.textContent = n ? n + ' حرف' : '0 حرف';
+  }
+
+  function run() {
+    var res = ArabicFixer.fixText(input.value);
+    output.value = res.text;
+    statusEl.className = 'status';
+    fixesEl.innerHTML = '';
+
+    if (!input.value.trim()) {
+      statusEl.textContent = '';
+      return;
+    }
+    if (!res.fixes.length) {
+      if (res.warnings.length) statusEl.textContent = 'النص زي ما هو — شوف الملاحظات اللي تحت.';
+      var none = document.createElement('span');
+      none.className = 'chip none';
+      none.textContent = 'مفيش تغيير في النص';
+      fixesEl.appendChild(none);
+    } else {
+      res.fixes.forEach(function (f) {
+        var c = document.createElement('span');
+        c.className = 'chip';
+        c.textContent = f.label + ' (';
+        var b = document.createElement('b');
+        b.textContent = String(f.count);
+        c.appendChild(b);
+        c.appendChild(document.createTextNode(')'));
+        fixesEl.appendChild(c);
+      });
+      statusEl.className = 'status ok';
+      statusEl.textContent = 'خلص. راجع النتيجة قبل ما تنسخ.';
+    }
+
+    warnList.innerHTML = '';
+    if (res.warnings.length) {
+      res.warnings.forEach(function (w) {
+        var li = document.createElement('li');
+        li.textContent = w;
+        warnList.appendChild(li);
+      });
+      warnBox.classList.remove('hidden');
+    } else {
+      warnBox.classList.add('hidden');
+    }
+  }
+
+  function copyOut() {
+    var t = output.value;
+    if (!t) return;
+    var done = function () {
+      copyBtn.textContent = 'اتنسخ ✓';
+      copyBtn.classList.add('done');
+      setTimeout(function () { copyBtn.textContent = 'انسخ'; copyBtn.classList.remove('done'); }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(done, fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = t;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  }
+
+  $('fixBtn').addEventListener('click', run);
+  copyBtn.addEventListener('click', copyOut);
+  $('clearBtn').addEventListener('click', function () {
+    input.value = '';
+    output.value = '';
+    fixesEl.innerHTML = '';
+    statusEl.textContent = '';
+    warnBox.classList.add('hidden');
+    refreshCount();
+    input.focus();
+  });
+  $('sampleBtn').addEventListener('click', function () {
+    input.value = SAMPLES[sampleIdx % SAMPLES.length];
+    sampleIdx++;
+    refreshCount();
+    run();
+  });
+  input.addEventListener('input', refreshCount);
+  input.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+  });
+
+  refreshCount();
+
+  // ?demo=N loads a sample and fixes it on load (used for screenshots and quick checks).
+  var demo = new URLSearchParams(location.search).get('demo');
+  if (demo !== null) {
+    input.value = SAMPLES[(Math.max(1, parseInt(demo, 10) || 1) - 1) % SAMPLES.length];
+    refreshCount();
+    run();
+  }
+})();
+</script>
+</body>
+</html>
