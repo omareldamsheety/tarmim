@@ -177,7 +177,7 @@
         <div class="option" id="joinBox">
           <label for="joinToggle">
             <input type="checkbox" id="joinToggle">
-            <span><span id="joinLabel">لحم الحروف المفصولة</span><span class="tag" id="joinTag">تخمين</span></span>
+            <span><span id="joinLabel">لحم الحروف المفصولة</span><span class="tag" id="joinTag"></span></span>
           </label>
           <p id="joinHint">متطفي افتراضيًا.</p>
         </div>
@@ -269,7 +269,8 @@ var TarmimMessages = (function () {
       limits_7_t: ': بيقرا نص المستند الأساسي من ⁦.docx⁩، ومش بيقرا الصور ولا المستندات الممسوحة ولا الهوامش.',
       limits_8: 'لو النص سليم من الأول، بيطلعه زي ما هو من غير أي تغيير.',
       joinLabel: 'لحم الحروف المفصولة (تخمين)',
-      joinHint: 'متطفي افتراضيًا. شغّله لما تلاقي كل حرف وراه مسافة (غلط OCR شائع). بيلحم الحروف اللي بيعرف كلماتها من قائمة كلمات صغيرة جوه الملف، وبيسيب الباقي مفصول زي ما هو وبيقول لك عليه. اللحم تخمين، فراجع الكلمات.',
+      joinTag: 'تخمين',
+      joinHint: 'متطفي افتراضيًا. شغّله لما تلاقي كل حرف وراه مسافة (غلط OCR شائع). بيلحم الكلمات اللي يعرفها من قائمة كلمات صغيرة جوه الملف، واللي ميعرفهوش بيلحمه كتلة واحدة وبيقول لك عليها. اللحم تخمين، فراجع الكلمات.',
       dropTitle: 'سيب الملف هنا',
       dropHint: 'بيتقرا جوه المتصفح — مفيش أي حاجة بتترفع لأي مكان.',
       dropTypes: '⁦.txt⁩ أو ⁦.docx⁩',
@@ -339,7 +340,8 @@ var TarmimMessages = (function () {
       limits_7_t: ': it reads the text of the main document from .docx, but not images, not scanned documents and not footnotes.',
       limits_8: 'Text that was already fine comes back exactly as it was.',
       joinLabel: 'Join separated letters (a guess)',
-      joinHint: 'Off by default. Turn it on when every letter is followed by a space (a common OCR failure). It joins the words it recognises from a small word list built into the file, leaves anything else spaced, and tells you. Joining is a guess, so check the words.',
+      joinTag: 'guess',
+      joinHint: 'Off by default. Turn it on when every letter is followed by a space (a common OCR failure). It joins the words it recognises from a small word list built into the file, joins what it does not recognise as one lump, and tells you. Joining is a guess, so check the words.',
       dropTitle: 'Drop the file here',
       dropHint: 'Read inside the browser. Nothing is uploaded anywhere.',
       dropTypes: '.txt or .docx',
@@ -979,6 +981,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = ArabicFixe
     $('kbdHint').textContent = t('kbd');
     $('copyBtn').textContent = t('copyBtn');
     $('joinLabel').textContent = t('joinLabel');
+    $('joinTag').textContent = t('joinTag');
     $('joinHint').textContent = t('joinHint');
     $('warnTitle').textContent = t('warnTitle');
     $('limitsTitle').textContent = t('limitsTitle');
