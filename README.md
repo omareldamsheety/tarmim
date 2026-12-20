@@ -1,3 +1,5 @@
+**[جرّبها الآن](https://omareldamsheety.github.io/tarmim/) · [Try it in the browser](https://omareldamsheety.github.io/tarmim/)**
+
 # Tarmim · ترميم
 
 Tarmim repairs Arabic text that comes out broken when you copy it out of a PDF, or out of any program that saves drawn glyphs instead of letters.
